@@ -33,14 +33,16 @@ in "uma casa", is not written as a number.
 Dates come from chronologia. Each date or time in a candidate gives one entry, whose
 span is the mention chronologia reports. The value is the moment the named time
 starts, in the session's zone: "tomorrow" is its midnight, "this weekend" its
-Saturday, "2022" the first of January. Durations come from ovos-date-parser,
-because chronologia gives the length of a duration but not its span.
+Saturday, "2022" the first of January.
+
+Durations come from chronologia too. Each length in a candidate gives one entry, so
+"two hours and thirty minutes" is one entry of 9000 seconds, and "boil for 5 minutes
+then rest 10 minutes" gives two. A month or a year counts as the days it has from the
+time of the utterance.
 
 Language coverage is the parser's, not the plugin's. numtag and chronologia refuse
-a language they have no data for, so nothing is written for `number` or `date`
-under one. The duration parser instead answers any language by falling back to an
-English-driven parser, so its results for an uncovered language are only as good
-as that fallback.
+a language they have no data for, so nothing is written for `number`, `date` or
+`duration` under one.
 
 ## Configuration
 

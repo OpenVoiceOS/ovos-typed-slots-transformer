@@ -83,14 +83,29 @@ def test_each_number_in_the_utterance_is_one_entry(lang, utterance, expected):
     assert [type(e["value"]) for e in slots["number"]] == [type(v) for _, v in expected]
 
 
-@pytest.mark.xfail(strict=True, reason="https://github.com/TigreGotico/chronologia/issues/998: "
-                                       "legacy extract_duration_spans returns overlapping spans; "
-                                       "durations move to chronologia")
 def test_duration_entries_are_seconds():
     utterances = ["set a timer for two hours and thirty minutes"]
     slots = transform(utterances, {"duration"})
     assert_invariant(slots, utterances)
     assert [e["value"] for e in slots["duration"]] == [2 * 3600 + 30 * 60]
+
+
+@pytest.mark.parametrize("lang, utterance, expected", [
+    ("en-US", "boil for 5 minutes then rest 10 minutes", [300, 600]),
+    ("pt-PT", "põe um temporizador de duas horas", [7200]),
+    ("de-DE", "stelle einen timer auf zehn minuten", [600]),
+])
+def test_each_duration_in_the_utterance_is_one_entry(lang, utterance, expected):
+    slots = transform([utterance], {"duration"}, session=StubSession(lang=lang))
+    assert_invariant(slots, [utterance])
+    assert [e["value"] for e in slots["duration"]] == expected
+
+
+def test_a_month_is_a_duration():
+    # its length depends on the day of the utterance
+    slots = transform(["pause the plan for 3 months"], {"duration"})
+    [entry] = slots["duration"]
+    assert 89 <= entry["value"] / 86400 <= 92
 
 
 def test_color_entries_carry_hex_and_name():

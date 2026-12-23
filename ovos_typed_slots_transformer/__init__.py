@@ -48,10 +48,11 @@ def _dates(utterance: str, lang: str, anchor: datetime) -> List[Dict[str, Any]]:
     return entries
 
 
-def _durations(utterance: str, lang: str) -> List[Dict[str, Any]]:
-    from ovos_date_parser import extract_duration_spans
-    return [_entry(s.start, s.end, s.surface, s.value.total_seconds())
-            for s in extract_duration_spans(utterance, lang)]
+def _durations(utterance: str, lang: str, anchor: datetime) -> List[Dict[str, Any]]:
+    from chronologia import extract_durations
+    # the anchor gives a month and a year their length in days
+    return [_entry(*m.char_span, m.text, m.duration.total_seconds())
+            for m in extract_durations(utterance, lang, anchor)]
 
 
 def _colors(utterance: str, lang: str) -> List[Dict[str, Any]]:
@@ -66,7 +67,8 @@ def _languages(utterance: str, lang: str) -> List[Dict[str, Any]]:
             for e in extract_language(utterance, lang)]
 
 
-#: parser call per supported type; `date` is bound to the anchor per transform
+#: parser call per supported type; `date` and `duration` are bound to the anchor
+#: per transform
 _EXTRACTORS = {"number": _numbers, "date": _dates, "duration": _durations,
                "color": _colors, "language": _languages}
 
@@ -117,7 +119,8 @@ class TypedSlotsTransformer(_TypedSlotsTransformer):
         else:
             types = self.supported_types & set(declared_types)
 
-        extractors = dict(_EXTRACTORS, date=partial(_EXTRACTORS["date"], anchor=anchor))
+        extractors = dict(_EXTRACTORS, **{slot_type: partial(_EXTRACTORS[slot_type], anchor=anchor)
+                                          for slot_type in ("date", "duration")})
         typed_slots = {}
         for slot_type in sorted(types):
             entries = self._extract(slot_type, extractors[slot_type], utterances, lang)
