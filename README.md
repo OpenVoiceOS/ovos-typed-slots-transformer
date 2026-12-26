@@ -19,7 +19,7 @@ uv pip install --prerelease=allow ovos-typed-slots-transformer
 
 Every release of this plugin is a prerelease, and it needs prereleases of its parsers.
 
-Install it in the environment that runs `ovos-core`, then restart `ovos-core`. The typed-slots stage needs `ovos-core` 3.3.0a1 or later. The `plugins` extra of `ovos-core` includes this plugin.
+Install it in the environment that runs `ovos-core`, then restart `ovos-core`. The typed-slots stage needs `ovos-core` 3.3.0a1 or later. The `plugins` extra of `ovos-core` 3.4.0a1 and later includes this plugin.
 
 ## Configuration
 

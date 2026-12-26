@@ -44,6 +44,6 @@ python3 docs/check_examples.py
 ## Repository rules
 
 - Work goes to `dev`. `master` is the stable branch.
-- Do not edit `version.py`. CI sets the version from the commit prefix.
+- Do not edit `version.py`. CI sets the version from the labels of the pull request. `.github/workflows/conventional-label.yml` sets the labels from the prefix of the pull request title.
 - The base class forbids a change to `utterances` or `Message.context`.
 - Reusable workflows of `OpenVoiceOS/gh-automations` are referenced at `@dev`.
