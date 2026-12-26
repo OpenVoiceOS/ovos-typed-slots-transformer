@@ -1,54 +1,49 @@
 # AGENTS.md for ovos-typed-slots-transformer
 
-Reference typed-slots transformer plugin (OVOS-TRANSFORM-1 §3.7): computes the
-OVOS-INTENT-1 §5.6 `typed_slots` map for `number`, `date`, `duration` and
-`color` using the OVOS parsers.
+A typed-slots transformer plugin (OVOS-TRANSFORM-1 §3.7). It computes the
+`typed_slots` map of OVOS-INTENT-1 §5.6 for `number`, `date`, `duration`,
+`color` and `language` with parser libraries.
 
-## Setup
+## Map
+
+| Path | Content |
+|---|---|
+| `ovos_typed_slots_transformer/__init__.py` | `TypedSlotsTransformer`, one extractor function for each type, time zone choice, validation |
+| `ovos_typed_slots_transformer/version.py` | The version block. CI changes it |
+| `tests/test_plug.py` | Tests of the plugin instance and of its entry point |
+| `docs/` | User pages. `docs/index.md` is the reading order |
+| `docs/check_examples.py` | Compares the pages with the source and the tests |
+| `pyproject.toml` | Dependencies and the entry point `opm.transformer.typed_slots` |
+
+## Setup and test
+
+```bash
+uv venv
+uv pip install --python .venv/bin/python --prerelease=allow -e ".[test]"
+.venv/bin/python -m pytest tests
+python3 docs/check_examples.py
 ```
-uv pip install -e .
-```
-Runtime deps: `ovos-plugin-manager`, `ovos-spec-tools`, and the parsers
-(`numtag`, `chronologia`, `ovos-date-parser`, `ovos-color-parser`,
-`ovos-lang-parser`), all hard. The
-lazy per-type imports are a robustness measure for pruned installs, not an
-optional-extras scheme.
 
-## Test
-```
-uv pip install -e ".[test]"
-pytest tests
-```
+- `.github/workflows/build-tests.yml` installs the `test` extra and runs `tests`.
+- `.github/workflows/coverage.yml` measures the coverage of `ovos_typed_slots_transformer`.
+- `.github/workflows/lint.yml` runs `ruff check`. A `ruff` finding does not fail the job.
+- `.github/workflows/opm-check.yml` checks the plugin entry point.
 
-## Lint/Typecheck
-No project lint config. CI runs `ruff` through the shared workflow.
+## Rules that the tests enforce
 
-## Layout
-- `ovos_typed_slots_transformer/__init__.py`: `TypedSlotsTransformer`, the four
-  `_EXTRACTORS` functions, timezone resolution, per-type validation.
-- `ovos_typed_slots_transformer/version.py`: the semver block, bumped by CI.
-- `tests/test_plug.py`: pytest cases against the plugin instance.
+- `transform` does not change the input list of utterances.
+- Each entry obeys `utterance[start:end] == surface`.
+- The map holds only types that have at least one entry.
+- A parser that fails, or is not installed, drops only its own type.
+- A language without a number parser gives a warning, not an error or a traceback.
+- A `location.tz` that the host does not know falls back to the configured zone.
+- `priority` comes from the config section of the plugin.
+- `supported_types` holds the five types, and each one is a registered type.
+- A `date` value carries the offset of the session zone.
 
-Entry-point group: `opm.transformer.typed_slots`.
+## Repository rules
 
-## Conventions (org hard rules)
-- Branches: `dev` (work) and `master` (stable). NEVER `main`.
-- Never edit `version.py`. gh-automations bumps semver from conventional-commit
-  prefixes (`feat:`, `fix:`, `feat!:`).
-- Commit identity: `JarbasAi <jarbasai@mailfence.com>`.
-- Reference `OpenVoiceOS/gh-automations` reusable workflows at `@dev`.
-- No meta-commentary (no history, no dates) in docs, commits, code comments.
-
-## Gotchas
-- The plugin MUST NOT alter `utterances` or `Message.context`. It returns a new
-  map and nothing else.
-- Spans index the candidate they were read from, not a merged string. Consumers
-  identify the candidate via `utterance[start:end] == surface`.
-- `date` values are serialized with the session zone's offset. A naive anchor
-  would silently produce deployment-local times.
-- The map holds only types with at least one entry. An empty list is never
-  written, so a key is present exactly when extraction produced something.
-- Nothing raises out of `transform`, including an unresolvable `location.tz`,
-  which falls back to the deployment zone.
-- OPM instantiates plugins as `plug(config=...)`, so `priority` is read from the
-  plugin's own config section.
+- Work goes to `dev`. `master` is the stable branch.
+- Do not edit `version.py`. CI sets the version from the commit prefix.
+- The base class forbids a change to `utterances` or `Message.context`.
+- Reusable workflows of `OpenVoiceOS/gh-automations` are referenced at `@dev`.

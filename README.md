@@ -1,50 +1,29 @@
 # ovos-typed-slots-transformer
+<!-- agent-hint
+covers: what the plugin computes, how to install and configure it, one Python example
+source: ovos_typed_slots_transformer/__init__.py, pyproject.toml, tests/test_plug.py
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-The reference typed-slots transformer for OVOS. It reads the candidate utterances
-and returns the typed-slots map of OVOS-INTENT-1 §5.6: for each type it was asked
-for, a list of `{"span": [start, end], "surface", "value"}` entries whose offsets
-are half-open code-point positions, so `utterance[start:end] == surface` always
-holds. It computes four types with the OVOS parsers — `number` as a JSON number,
-`date` as (an RFC 3339 timestamp in the session's zone, taken from `location.tz` and
-falling back to the deployment zone), `duration` (seconds) and `color` (a
-`{"hex": "#rrggbb", "name"}` pair). It never touches the utterances or the
-message context, and every map it returns is checked against the spec before it
-leaves the plugin. A type whose entries fail validation is logged and dropped
-rather than raised.
+This [OpenVoiceOS](https://github.com/OpenVoiceOS) plugin finds typed values in an utterance: numbers, dates, durations, colors and language names. For each value it gives the position, the text and a normalized form. A skill then reads a date as a timestamp and does not parse the text itself.
 
-The orchestrator loads one typed-slots transformer, hands it the set of types the
-registered intents declared, and carries the resulting map to intent matching.
-Because the plugin sees every candidate utterance and computes over all of them,
-an entry's span indexes the candidate it was read from, and the surface invariant
-is what lets a consumer tell which candidate an entry belongs to. The map carries
-only types with at least one entry, never an empty list: a key is present exactly
-when extraction produced something. A type is therefore absent whether its parser
-found no such expression, is not installed, does not cover the session language,
-or raised, and a consumer reads absence as "no slots of this type" without having
-to distinguish those cases. All the parsers are hard dependencies, so a normal
-install can compute all four types, and the lazy per-type imports only matter to
-someone who has pruned one of them out.
+The plugin is a typed-slots transformer (OVOS-TRANSFORM-1 §3.7). `ovos-core` runs it after the utterance and metadata transformers and before intent matching.
 
-Numbers come from numtag. Each number in a candidate gives one entry, so "twenty
-one and twenty" gives 21 and 20. A whole value is a JSON integer, and a decimal or a
-fraction ("a third") is a JSON float. An article alone before its noun, such as "uma"
-in "uma casa", is not written as a number.
+## Install
 
-Dates come from chronologia. Each date or time in a candidate gives one entry, whose
-span is the mention chronologia reports. The value is the moment the named time
-starts, in the session's zone: "tomorrow" is its midnight, "this weekend" its
-Saturday, "2022" the first of January. Durations come from ovos-date-parser,
-because chronologia gives the length of a duration but not its span.
+```bash
+uv pip install --prerelease=allow ovos-typed-slots-transformer
+```
 
-Language coverage is the parser's, not the plugin's. numtag and chronologia refuse
-a language they have no data for, so nothing is written for `number` or `date`
-under one. The duration parser instead answers any language by falling back to an
-English-driven parser, so its results for an uncovered language are only as good
-as that fallback.
+Every release of this plugin is a prerelease, and it needs prereleases of its parsers.
+
+Install it in the environment that runs `ovos-core`, then restart `ovos-core`. The typed-slots stage needs `ovos-core` 3.3.0a1 or later. The `plugins` extra of `ovos-core` includes this plugin.
 
 ## Configuration
 
-Under `typed_slots_transformers` in `mycroft.conf`:
+`ovos-core` loads the plugin only when `mycroft.conf` names it. The default configuration of `ovos-config` 3.5.0a1 and later names it.
 
 ```json
 {
@@ -57,15 +36,36 @@ Under `typed_slots_transformers` in `mycroft.conf`:
 }
 ```
 
-`all_types` computes all four supported types regardless of what the intents
-declared, which is useful when something downstream of intent matching wants the
-slots. It costs time on every utterance and is off by default.
+| Key | Default | Effect |
+|---|---|---|
+| `priority` | `50` | Without an `order` list, `ovos-core` runs the typed-slots plugin that has the lowest number |
+| `all_types` | `false` | `true` computes every supported type, also a type that no intent declares |
 
-## Cost
+## Example
 
-Extraction is per type and per candidate utterance, so the price is the sum of
-the declared types times the number of candidates. On a ten-word English sentence
-the date and duration parsers dominate at roughly 8 ms each, numbers cost under
-2 ms, and colours are effectively free at well under a millisecond. Asking for all
-four costs under 20 ms. Declaring only the types an intent actually needs is the
-cheapest thing a skill can do here.
+```python
+from ovos_spec_tools import Session
+from ovos_typed_slots_transformer import TypedSlotsTransformer
+
+plugin = TypedSlotsTransformer(config={"all_types": False})
+slots = plugin.transform(["speak in German please"], {"language"}, Session(lang="en-US"))
+print(slots)
+```
+
+Output:
+
+```text
+{'language': [{'span': [9, 15], 'surface': 'German', 'value': {'code': 'de', 'name': 'Deutsch'}}]}
+```
+
+## Documentation
+
+| Page | What you get there |
+|---|---|
+| [Slot types](docs/slot-types.md) | What each type matches, its value, the language coverage and the limits |
+| [Running the plugin](docs/running.md) | The flow in `ovos-core`, the time zone, the log messages and the use from Python |
+| [OVOS technical manual: Transformer Plugins](https://openvoiceos.github.io/beta-technical-manual/transformer-plugins/) | The typed-slots stage among the other transformer stages |
+
+## License
+
+[Apache-2.0](LICENSE)
