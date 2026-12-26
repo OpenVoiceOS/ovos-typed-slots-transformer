@@ -110,7 +110,7 @@ The parser of each type sets the languages. The plugin gives the parser the stan
 | Type | Language data | A language without data |
 |---|---|---|
 | `number` | [`numtag` languages](https://github.com/TigreGotico/numtag/blob/dev/docs/languages/index.md), without the rows that say "no reader" | No `number` key, and a warning |
-| `date` | [`chronologia` locales](https://github.com/TigreGotico/chronologia/tree/dev/chronologia/locale) | No `date` key, and a warning |
+| `date` | [`chronologia` languages](https://github.com/TigreGotico/chronologia/blob/dev/docs/languages/index.md#support-table) | No `date` key, and a warning |
 | `duration` | [`CHRONOLOGIA_LOCALES` in `ovos-date-parser`](https://github.com/OpenVoiceOS/ovos-date-parser/blob/dev/ovos_date_parser/__init__.py) | No `duration` key, and no warning |
 | `color` | [`ovos-color-parser` tables](https://github.com/OpenVoiceOS/ovos-color-parser/tree/dev/ovos_color_parser/res) | No `color` key, and no warning |
 | `language` | [`ovos-lang-parser` word lists](https://github.com/OpenVoiceOS/ovos-lang-parser/tree/dev/ovos_lang_parser/res) | No `language` key, and a warning |
