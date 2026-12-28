@@ -30,7 +30,7 @@ The plugin returns a map from a type name to a list of entries. Each entry has t
 |---|---|---|
 | `number` | `numtag` | A JSON integer or float |
 | `date` | `chronologia` | An RFC 3339 timestamp |
-| `duration` | `ovos-date-parser` | A number of seconds |
+| `duration` | `chronologia` | A number of seconds |
 | `color` | `ovos-color-parser` | `{"hex": "#rrggbb", "name": ...}` |
 | `language` | `ovos-lang-parser` | `{"code": ..., "name": ...}` |
 
@@ -80,7 +80,11 @@ Limit: `chronologia` does not read "tomorrow" in "five red balloons in two minut
 
 The value is the length in seconds, as a float.
 
-Limit: one duration can give more than one entry, with spans that overlap. `ovos-date-parser` can report the phrase with its framing words and also without them. Do not add the values of the entries to get a total.
+Each length in the utterance gives one entry. "two hours and thirty minutes" is one entry of 9000 seconds, and "boil for 5 minutes then rest 10 minutes" gives two entries. The span does not include a word such as "for".
+
+A month and a year count from the time of the utterance, because their length in days is not fixed.
+
+Limit: "a second" with another word behind it can be the ordinal, as in "a second chance". The plugin then gives no entry, also in "set a timer for a second please".
 
 ## color
 
@@ -111,7 +115,7 @@ The parser of each type sets the languages. The plugin gives the parser the stan
 |---|---|---|
 | `number` | [`numtag` languages](https://github.com/TigreGotico/numtag/blob/dev/docs/languages/index.md), without the rows that say "no reader" | No `number` key, and a warning |
 | `date` | [`chronologia` languages](https://github.com/TigreGotico/chronologia/blob/dev/docs/languages/index.md#support-table) | No `date` key, and a warning |
-| `duration` | [`CHRONOLOGIA_LOCALES` in `ovos-date-parser`](https://github.com/OpenVoiceOS/ovos-date-parser/blob/dev/ovos_date_parser/__init__.py) | No `duration` key, and no warning |
+| `duration` | [`chronologia` languages](https://github.com/TigreGotico/chronologia/blob/dev/docs/languages/index.md#support-table) | No `duration` key, and a warning |
 | `color` | [`ovos-color-parser` tables](https://github.com/OpenVoiceOS/ovos-color-parser/tree/dev/ovos_color_parser/res) | No `color` key, and no warning |
 | `language` | [`ovos-lang-parser` word lists](https://github.com/OpenVoiceOS/ovos-lang-parser/tree/dev/ovos_lang_parser/res) | No `language` key, and a warning |
 
