@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.0.1a8](https://github.com/OpenVoiceOS/ovos-typed-slots-transformer/tree/0.0.1a8) (2026-12-26)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-typed-slots-transformer/compare/0.0.1a7...0.0.1a8)
+
 ## [0.0.1a7](https://github.com/OpenVoiceOS/ovos-typed-slots-transformer/tree/0.0.1a7) (2026-11-17)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-typed-slots-transformer/compare/0.0.1a6...0.0.1a7)
