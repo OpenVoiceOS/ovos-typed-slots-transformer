@@ -154,14 +154,18 @@ def test_date_values_are_rfc3339_in_the_session_zone():
 ANCHOR = datetime(2017, 6, 27, 13, 4, tzinfo=LISBON)
 
 
-@pytest.fixture
-def frozen_now(monkeypatch):
+def _freeze(monkeypatch, moment):
     class Frozen(datetime):
         @classmethod
         def now(cls, tz=None):
-            return ANCHOR.astimezone(tz)
+            return moment.astimezone(tz)
 
     monkeypatch.setattr(plug, "datetime", Frozen)
+
+
+@pytest.fixture
+def frozen_now(monkeypatch):
+    _freeze(monkeypatch, ANCHOR)
 
 
 @pytest.mark.parametrize("lang, utterance, value", [
@@ -187,6 +191,30 @@ def test_a_weekend_is_its_saturday_and_a_count_is_no_date(frozen_now):
     slots = transform([utterance], {"date"})
     assert slots["date"] == [{"span": [18, 30], "surface": "this weekend",
                               "value": "2017-07-01T00:00:00+01:00"}]
+
+
+@pytest.mark.parametrize("said, lang, utterance, surface, value", [
+    # the middle of the band that CLDR gives the part of the day; the English
+    # night is 21:00 to 06:00 and is cut at midnight before its middle is taken
+    ("13:04", "en-US", "remind me tonight", "tonight", "2017-06-27T22:30:00+01:00"),
+    ("13:04", "en-US", "remind me tomorrow morning", "tomorrow morning", "2017-06-28T09:00:00+01:00"),
+    ("13:04", "en-US", "remind me this afternoon", "this afternoon", "2017-06-27T15:00:00+01:00"),
+    ("13:04", "de-DE", "erinnere mich heute abend", "heute abend", "2017-06-27T21:00:00+01:00"),
+    ("13:04", "fr-FR", "rappelle-moi demain matin", "demain matin", "2017-06-28T08:00:00+01:00"),
+    ("13:04", "pt-PT", "lembra-me hoje à noite", "hoje à noite", "2017-06-27T21:30:00+01:00"),
+    # after the middle the answer is the time of the request, not a past time
+    ("22:00", "en-US", "remind me tonight", "tonight", "2017-06-27T22:30:00+01:00"),
+    ("23:00", "en-US", "remind me tonight", "tonight", "2017-06-27T23:00:00+01:00"),
+    # a day and a clock time keep their start
+    ("13:04", "en-US", "remind me tomorrow", "tomorrow", "2017-06-28T00:00:00+01:00"),
+    ("13:04", "en-US", "remind me tomorrow at noon", "tomorrow at noon", "2017-06-28T12:00:00+01:00"),
+    ("13:04", "en-US", "do not disturb me until friday", "friday", "2017-06-30T00:00:00+01:00"),
+])
+def test_a_part_of_the_day_is_its_middle(monkeypatch, said, lang, utterance, surface, value):
+    hour, minute = map(int, said.split(":"))
+    _freeze(monkeypatch, ANCHOR.replace(hour=hour, minute=minute))
+    slots = transform([utterance], {"date"}, session=StubSession(lang=lang))
+    assert [(e["surface"], e["value"]) for e in slots["date"]] == [(surface, value)]
 
 
 @pytest.mark.xfail(strict=True, reason="chronologia reads no mention here: "

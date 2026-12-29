@@ -33,17 +33,17 @@ def _numbers(utterance: str, lang: str) -> List[Dict[str, Any]]:
 
 
 def _dates(utterance: str, lang: str, anchor: datetime) -> List[Dict[str, Any]]:
-    from chronologia import extract_timespans
+    from chronologia import extract_timespans, moment
     entries = []
     for mention in extract_timespans(utterance, lang, anchor):
-        # the start of the named time is its instant ("tomorrow" is its
-        # midnight); a mention with no offsets or no datetime has no entry
-        start = mention.span.start_datetime
-        if mention.char_span is None or start is None:
+        # "tomorrow" is its midnight and "tonight" the middle of the evening;
+        # a mention with no offsets or no datetime has no entry
+        instant = moment(mention.span, lang, anchor)
+        if mention.char_span is None or instant is None:
             continue
         begin, end = mention.char_span
         # chronologia answers in the anchor's wall clock without a zone
-        value = start.replace(tzinfo=anchor.tzinfo).isoformat()
+        value = instant.replace(tzinfo=anchor.tzinfo).isoformat()
         entries.append(_entry(begin, end, utterance[begin:end], value))
     return entries
 
