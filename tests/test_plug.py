@@ -208,6 +208,8 @@ def test_a_weekend_is_its_saturday_and_a_count_is_no_date(frozen_now):
     # a day and a clock time keep their start
     ("13:04", "en-US", "remind me tomorrow", "tomorrow", "2017-06-28T00:00:00+01:00"),
     ("13:04", "en-US", "remind me tomorrow at noon", "tomorrow at noon", "2017-06-28T12:00:00+01:00"),
+    ("13:04", "en-US", "remind me tomorrow at 6 pm for 3 hours", "tomorrow at 6 pm for 3 hours",
+     "2017-06-28T18:00:00+01:00"),
     ("13:04", "en-US", "do not disturb me until friday", "friday", "2017-06-30T00:00:00+01:00"),
 ])
 def test_a_part_of_the_day_is_its_middle(monkeypatch, said, lang, utterance, surface, value):

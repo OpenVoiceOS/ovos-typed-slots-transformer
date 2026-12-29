@@ -38,7 +38,7 @@ def _dates(utterance: str, lang: str, anchor: datetime) -> List[Dict[str, Any]]:
     for mention in extract_timespans(utterance, lang, anchor):
         # "tomorrow" is its midnight and "tonight" the middle of the evening;
         # a mention with no offsets or no datetime has no entry
-        instant = moment(mention.span, lang, anchor)
+        instant = moment(mention.span, anchor)
         if mention.char_span is None or instant is None:
             continue
         begin, end = mention.char_span
