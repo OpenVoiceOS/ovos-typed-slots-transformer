@@ -62,9 +62,9 @@ For "vinte e um e vinte" the map is:
 
 Each date or time that `chronologia` finds gives one entry, if `chronologia` also gives its position and its start. The span is the mention that `chronologia` reports.
 
-The value is the moment when the named time starts, in the time zone of the session. "tomorrow" is its midnight, and "this weekend" is its Saturday. A year is its first day. See [Time zone](running.md#time-zone).
+The value is the moment when the named time starts, in the time zone of the session. "tomorrow" is its midnight, and "this weekend" is its Saturday. A year is its first day. A part of the day is the middle of its hours: "tomorrow morning" is 09:00 in English. When that middle has passed and the part of the day has not, the value is the current time. See [Time zone](running.md#time-zone).
 
-These values are for a session in `Europe/Lisbon`. The last row is for the current time `2017-06-27 13:04`.
+These values are for a session in `Europe/Lisbon`. The last two rows are for the current time `2017-06-27 13:04`.
 
 | Language | Utterance | `surface` | `value` |
 |---|---|---|---|
@@ -73,6 +73,7 @@ These values are for a session in `Europe/Lisbon`. The last row is for the curre
 | en-US | thursday, july fourth, twenty twenty four | the whole utterance | `2024-07-04T00:00:00+01:00` |
 | en-US | 2022 | the whole utterance | `2022-01-01T00:00:00+00:00` |
 | en-US | nine red balloons this weekend | `this weekend` | `2017-07-01T00:00:00+01:00` |
+| en-US | remind me tonight | `tonight` | `2017-06-27T22:30:00+01:00` |
 
 Limit: `chronologia` does not read "tomorrow" in "five red balloons in two minutes tomorrow, speak German" ([chronologia#992](https://github.com/TigreGotico/chronologia/issues/992)).
 

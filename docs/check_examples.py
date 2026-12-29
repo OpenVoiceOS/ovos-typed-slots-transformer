@@ -162,6 +162,9 @@ text = next(ast.literal_eval(n.value) for n in weekend.body
             if isinstance(n, ast.Assign) and n.targets[0].id == "utterance")
 slot = assigned(weekend, "slots['date']")[0]
 dates[("en-US", text)] = (slot["surface"], slot["value"])
+dates.update({(lang, text): (surface, value) for said, lang, text, surface, value
+              in parametrize("test_a_part_of_the_day_is_its_middle")
+              if (said, lang, text) == ("13:04", "en-US", "remind me tonight")})
 date_rows = table(SLOTS, ["Language", "Utterance", "`surface`", "`value`"])
 check("date rows", len(date_rows), len(dates))
 for lang, text, surface, value in date_rows:
